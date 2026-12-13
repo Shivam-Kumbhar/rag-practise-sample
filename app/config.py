@@ -15,7 +15,7 @@ class Settings(BaseSettings):
         default="qwen/qwen3-1.7b",
         validation_alias=AliasChoices("openai_model", "primary_model"),
     )
-    fallback_model: str = "qwen/qwen3-1.7b"
+    fallback_model: str = Field(default_factory=lambda data: data["openai_model"])
 
     # LangSmith
     langchain_tracing_v2: bool = True

@@ -143,3 +143,13 @@ class SecurityPipeline:
     def process_output(self, llm_output: str) -> tuple[str, list[str]]:
         """Validate and clean output."""
         return self.output_validator.validate(llm_output)
+
+    def check_input(self, message: str) -> tuple[bool, str, list[str]]:
+        try:
+            cleaned_message, notes = self.process_input(message)
+        except UnsafeInputError as exc:
+            return False, "", [str(exc)]
+        return True, cleaned_message, notes
+
+    def check_output(self, response: str) -> tuple[str, list[str]]:
+        return self.process_output(response)

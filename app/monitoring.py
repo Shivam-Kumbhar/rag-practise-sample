@@ -3,6 +3,7 @@
 import json
 import logging
 import math
+import time
 from datetime import UTC, datetime
 from threading import Lock
 
@@ -44,6 +45,23 @@ def get_logger(name: str = "production-api") -> logging.Logger:
         logger.addHandler(handler)
         logger.propagate = False
     return logger
+
+
+class RequestTimer:
+    """Measure elapsed milliseconds, including while a request is in progress."""
+
+    def __enter__(self):
+        self.started = time.perf_counter()
+        self.finished = None
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        self.finished = time.perf_counter()
+
+    @property
+    def elapsed_ms(self) -> float:
+        end = self.finished if self.finished is not None else time.perf_counter()
+        return (end - self.started) * 1000
 
 
 class MetricsCollector:
@@ -96,3 +114,7 @@ class MetricsCollector:
                 total_input_tokens=self._tokens_input,
                 total_output_tokens=self._tokens_output,
             ).model_dump()
+
+    @property
+    def summary(self) -> dict[str, object]:
+        return self.get_metrics()

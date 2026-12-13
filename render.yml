@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: paulo-work-rag
+    runtime: docker
+    plan: free
+    region: singapore
+    autoDeploy: true
+    # Render runs the build steps defined in this Dockerfile.
+    dockerfilePath: ./Dockerfile
+    dockerCommand: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    healthCheckPath: /health
+    envVars:
+      # Match the Uvicorn command and health check in the Dockerfile.
+      - key: PORT
+        value: "8000"
+      - key: APP_ENV
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: RATE_LIMIT
+        value: "20/minute"
+      - key: CACHE_TTL_SECONDS
+        value: "300"
+      - key: LANGCHAIN_TRACING_V2
+        value: "false"
+      - key: LANGCHAIN_PROJECT
+        value: sample-working-rag
+      - key: LANGCHAIN_API_KEY
+        sync: false
+
+      # Supply the hosted OpenAI-compatible endpoint, model and key in Render.
+      - key: OPENAI_BASE_URL
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
